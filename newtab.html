@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MyTab — Liquid Glass Dashboard</title>
+  <link rel="stylesheet" href="newtab.css">
+</head>
+<body>
+  <!-- Batman rose-pearl atmospheric wallpaper + liquid glass caustics -->
+  <div id="backdrop" aria-hidden="true">
+    <div class="bg-photo"></div>
+    <div class="bg-veil"></div>
+    <div class="caustic c1"></div>
+    <div class="caustic c2"></div>
+    <div class="caustic c3"></div>
+    <div class="grain"></div>
+  </div>
+
+  <!-- SVG subtle glass refraction filter definitions -->
+  <svg width="0" height="0" aria-hidden="true" class="svg-defs">
+    <defs>
+      <filter id="liquid-rim" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.014 0.024" numOctaves="2" seed="7" result="noise"/>
+        <feGaussianBlur in="noise" stdDeviation="2.5" result="soft"/>
+        <feDisplacementMap in="SourceGraphic" in2="soft" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <div id="app">
+    <!-- ROW 1: Floating Liquid Chrome Command Bar -->
+    <header class="glass chrome-bar" role="banner">
+      <div class="brand-cluster">
+        <div class="brand-orb" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-name">MyTab</span>
+            <button type="button" id="browser-pill" class="micro-pill" title="Detected browser — click to cycle Chrome / Brave / Auto">Chrome</button>
+          </div>
+          <button type="button" id="greet-btn" class="greet-line" title="Click to change display name">Good evening, Ankit</button>
+        </div>
+      </div>
+
+      <form id="search-form" class="search-capsule" role="search">
+        <div id="eng-wrap">
+          <button type="button" id="eng-btn" aria-haspopup="listbox" aria-expanded="false">
+            <span class="eng-dot">B</span>
+            <span class="eng-label">Brave</span>
+            <svg class="chev" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+          <div id="eng-menu" class="glass menu-pop" role="listbox" hidden></div>
+        </div>
+        <input id="search-input" type="search" placeholder="Search the web or ask an AI…  (Press /)" autocomplete="off" spellcheck="false">
+        <button type="submit" class="search-go" aria-label="Search">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+
+      <div class="bar-actions">
+        <div class="weather-wrap">
+          <button type="button" id="weather-btn" class="glass-chip weather-chip" aria-expanded="false" title="Direct weather from wttr.in — click for details">
+            <span id="weather-icon" aria-hidden="true">☀</span>
+            <span id="weather-temp">--°C</span>
+            <span id="weather-city" class="chip-muted">Delhi</span>
+          </button>
+          <div id="weather-pop" class="glass weather-pop" hidden>
+            <div class="wp-head">
+              <div>
+                <div class="wp-city" id="wp-city">Delhi</div>
+                <div class="wp-cond" id="wp-cond">Loading from wttr.in…</div>
+              </div>
+              <div class="wp-temp" id="wp-temp">--°C</div>
+            </div>
+            <div class="wp-grid">
+              <div class="wp-stat"><span>Feels like</span><strong id="wp-feels">--</strong></div>
+              <div class="wp-stat"><span>Humidity</span><strong id="wp-hum">--</strong></div>
+              <div class="wp-stat"><span>Wind</span><strong id="wp-wind">--</strong></div>
+              <div class="wp-stat"><span>Moon</span><strong id="wp-moon">--</strong></div>
+              <div class="wp-stat"><span>Sunrise</span><strong id="wp-rise">--</strong></div>
+              <div class="wp-stat"><span>Sunset</span><strong id="wp-set">--</strong></div>
+            </div>
+            <div class="wp-forecast" id="wp-forecast"></div>
+            <div class="wp-foot">
+              <span class="wp-src">Source: <a id="wp-link" href="https://wttr.in/Delhi" target="_blank" rel="noopener">wttr.in</a></span>
+              <button type="button" id="wp-change-city" class="mini-btn">Change city</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="refresh-btn" class="glass-chip icon-chip" title="Refresh all website streams">
+          <svg id="refresh-icon" viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6M16.5 3.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <button type="button" id="settings-btn" class="glass-chip icon-chip" title="Dashboard settings & custom RSS sources">
+          <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M10 12.6a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M16.2 12a1.3 1.3 0 0 0 .26 1.44l.05.05a1.5 1.5 0 1 1-2.12 2.12l-.05-.05A1.3 1.3 0 0 0 12.9 15.3a1.3 1.3 0 0 0-.8 1.2v.14a1.5 1.5 0 1 1-3 0v-.07a1.3 1.3 0 0 0-.85-1.2 1.3 1.3 0 0 0-1.44.26l-.05.05a1.5 1.5 0 1 1-2.12-2.12l.05-.05A1.3 1.3 0 0 0 4.95 12a1.3 1.3 0 0 0-1.2-.8H3.6a1.5 1.5 0 1 1 0-3h.07a1.3 1.3 0 0 0 1.2-.85 1.3 1.3 0 0 0-.26-1.44l-.05-.05a1.5 1.5 0 1 1 2.12-2.12l.05.05a1.3 1.3 0 0 0 1.44.26h.06a1.3 1.3 0 0 0 .8-1.2V3.6a1.5 1.5 0 1 1 3 0v.07a1.3 1.3 0 0 0 .8 1.2 1.3 1.3 0 0 0 1.44-.26l.05-.05a1.5 1.5 0 1 1 2.12 2.12l-.05.05a1.3 1.3 0 0 0-.26 1.44v.06a1.3 1.3 0 0 0 1.2.8h.14a1.5 1.5 0 1 1 0 3h-.07a1.3 1.3 0 0 0-1.2.8Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ROW 2: Live Pulse & Big-Data Telemetry Ribbon -->
+    <section class="glass pulse-ribbon" aria-label="Live telemetry ribbon">
+      <div class="kpi-clock">
+        <span id="ribbon-time" class="mono-num">--:--:--</span>
+        <span id="ribbon-date" class="ribbon-sub">Loading…</span>
+      </div>
+
+      <div class="ribbon-sep" aria-hidden="true"></div>
+
+      <div id="world-clocks" class="world-clocks" aria-label="World clocks"></div>
+
+      <div class="ribbon-sep" aria-hidden="true"></div>
+
+      <a id="score-ticker" class="score-ticker" href="https://www.espncricinfo.com/live-cricket-score" target="_blank" rel="noopener" title="Live cricket ticker from Cricinfo RSS">
+        <span class="live-badge"><i class="pulse-dot"></i>LIVE</span>
+        <span id="score-ticker-text" class="ticker-text">Connecting to Cricinfo live scores…</span>
+      </a>
+
+      <div class="ribbon-sep hide-lg" aria-hidden="true"></div>
+
+      <div class="kpi-group hide-lg">
+        <div class="kpi-chip">
+          <span class="kpi-label">Year</span>
+          <span class="kpi-val" id="kpi-year">--%</span>
+        </div>
+        <div class="kpi-chip">
+          <span class="kpi-label">Feeds</span>
+          <span class="kpi-val" id="kpi-feeds">0/0</span>
+        </div>
+        <div class="kpi-chip">
+          <span class="kpi-label">Items</span>
+          <span class="kpi-val" id="kpi-items">0</span>
+        </div>
+        <div class="kpi-chip">
+          <span class="kpi-label">Tasks</span>
+          <span class="kpi-val" id="kpi-tasks">0/0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW 3: Full-Viewport Bento Stage -->
+    <main class="bento-stage" role="main">
+      <!-- BIG DATA SECTION 1: NEWS DESK -->
+      <section class="glass stream-panel" id="news-panel" aria-labelledby="news-heading">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <div class="eyebrow"><span class="status-dot" id="news-status-dot"></span>Google News · Direct Sources</div>
+            <h1 id="news-heading" class="editorial-title">Google News</h1>
+          </div>
+          <div class="panel-controls">
+            <input id="news-filter" class="filter-pill" type="search" placeholder="Filter / Enter ↗" aria-label="Filter news headlines or search Google News">
+            <button type="button" id="news-density" class="mini-btn" title="Switch card density">Compact</button>
+            <a id="open-gnews" class="mini-btn accent-link" href="https://news.google.com/?hl=en-IN&gl=IN&ceid=IN:en" target="_blank" rel="noopener" title="Open Google News website">Open ↗</a>
+          </div>
+        </div>
+
+        <div class="tab-row" id="news-tabs" role="tablist" aria-label="News categories"></div>
+
+        <!-- Client-side big-data source & freshness analytics bar -->
+        <div class="analytics-strip" id="news-analytics" aria-label="News source distribution">
+          <div class="dist-bar" id="news-dist-bar"></div>
+          <div class="dist-meta" id="news-dist-meta">Aggregating website feeds…</div>
+        </div>
+
+        <div class="stream-scroll" id="news-stream">
+          <div class="skeleton-stack" aria-hidden="true">
+            <div class="sk-hero"></div>
+            <div class="sk-row"></div>
+            <div class="sk-row"></div>
+            <div class="sk-row"></div>
+          </div>
+        </div>
+
+        <footer class="panel-foot">
+          <div id="news-sources" class="source-links"></div>
+          <span id="news-sync" class="sync-stamp">—</span>
+        </footer>
+      </section>
+
+      <!-- BIG DATA SECTION 2: SPORTS, TECH, SCIENCE & DISCOVER HUB -->
+      <section class="glass stream-panel" id="hub-panel" aria-labelledby="hub-heading">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <div class="eyebrow"><span class="status-dot" id="hub-status-dot"></span>Discover · Multi-Source</div>
+            <h2 id="hub-heading" class="editorial-title">Sports Arena</h2>
+          </div>
+          <div class="panel-controls">
+            <input id="hub-filter" class="filter-pill" type="search" placeholder="Filter stream…" aria-label="Filter second section stream">
+            <span id="saved-count-pill" class="count-badge" title="Bookmarked articles">0 saved</span>
+          </div>
+        </div>
+
+        <div class="tab-row" id="hub-tabs" role="tablist" aria-label="Section 2 modes"></div>
+        <div class="sub-filter-row" id="hub-subfilters" hidden></div>
+
+        <!-- Live Scoreboard Strip (visible in Sports mode) -->
+        <div class="scoreboard-wrap" id="scoreboard-wrap" hidden>
+          <div class="sb-head">
+            <span class="sb-label"><i class="pulse-dot"></i>Live Match Board · Cricinfo</span>
+            <a href="https://www.espncricinfo.com/live-cricket-score" target="_blank" rel="noopener" class="sb-more">All matches →</a>
+          </div>
+          <div class="scoreboard-grid" id="scoreboard-grid"></div>
+        </div>
+
+        <div class="analytics-strip" id="hub-analytics" aria-label="Section 2 source distribution">
+          <div class="dist-bar" id="hub-dist-bar"></div>
+          <div class="dist-meta" id="hub-dist-meta">Waiting for stream…</div>
+        </div>
+
+        <div class="stream-scroll" id="hub-stream">
+          <div class="skeleton-stack" aria-hidden="true">
+            <div class="sk-row"></div>
+            <div class="sk-row"></div>
+            <div class="sk-row"></div>
+            <div class="sk-row"></div>
+          </div>
+        </div>
+
+        <footer class="panel-foot">
+          <div id="hub-sources" class="source-links"></div>
+          <span id="hub-sync" class="sync-stamp">—</span>
+        </footer>
+      </section>
+
+      <!-- RIGHT RAIL: TIMING, FOCUS, TASKS & NOTES -->
+      <aside class="instrument-rail" aria-label="Timing and workspace widgets">
+        <!-- Precision Timing & Daylight Card -->
+        <section class="glass widget-card timing-card">
+          <div class="w-head">
+            <h3>Timing & Daylight</h3>
+            <span id="day-pct-badge" class="micro-tag">0% day</span>
+          </div>
+          <div class="timing-body">
+            <svg id="analog-clock" viewBox="0 0 120 120" class="analog-clock" aria-hidden="true">
+              <circle cx="60" cy="60" r="54" class="dial-ring"/>
+              <circle cx="60" cy="60" r="50" class="dial-inner"/>
+              <g id="dial-ticks"></g>
+              <line id="hand-h" x1="60" y1="60" x2="60" y2="30" class="hand-hour"/>
+              <line id="hand-m" x1="60" y1="60" x2="60" y2="20" class="hand-min"/>
+              <line id="hand-s" x1="60" y1="68" x2="60" y2="16" class="hand-sec"/>
+              <circle cx="60" cy="60" r="3.5" class="dial-cap"/>
+            </svg>
+            <div class="timing-metrics">
+              <div class="big-digital" id="rail-clock">--:--</div>
+              <div class="rail-date" id="rail-date">---</div>
+              <div class="meter-row">
+                <span>Day</span>
+                <div class="meter"><i id="meter-day"></i></div>
+                <b id="val-day">0%</b>
+              </div>
+              <div class="meter-row">
+                <span>Week</span>
+                <div class="meter"><i id="meter-week"></i></div>
+                <b id="val-week">0%</b>
+              </div>
+              <div class="meter-row">
+                <span>Year</span>
+                <div class="meter"><i id="meter-year"></i></div>
+                <b id="val-year">0%</b>
+              </div>
+            </div>
+          </div>
+          <div class="daylight-row" id="daylight-row">
+            <span id="dl-rise">Sunrise --:--</span>
+            <div class="dl-bar"><i id="dl-fill"></i><em id="dl-sun"></em></div>
+            <span id="dl-set">Sunset --:--</span>
+          </div>
+        </section>
+
+        <!-- Focus Studio (Pomodoro / Stopwatch) -->
+        <section class="glass widget-card focus-card">
+          <div class="w-head">
+            <h3>Focus Studio</h3>
+            <div class="seg-mini">
+              <button type="button" data-fmode="pomo" class="active">Timer</button>
+              <button type="button" data-fmode="watch">Watch</button>
+            </div>
+          </div>
+          <div class="focus-body">
+            <div class="focus-ring-wrap">
+              <svg viewBox="0 0 88 88" class="focus-svg" aria-hidden="true">
+                <circle cx="44" cy="44" r="37" class="fr-track"/>
+                <circle cx="44" cy="44" r="37" class="fr-fill" id="focus-arc" stroke-dasharray="232.48" stroke-dashoffset="0"/>
+              </svg>
+              <span id="focus-time" class="focus-time">25:00</span>
+            </div>
+            <div class="focus-controls">
+              <div class="preset-row" id="preset-row">
+                <button type="button" data-mins="25" class="preset active">25m</button>
+                <button type="button" data-mins="15" class="preset">15m</button>
+                <button type="button" data-mins="5" class="preset">5m</button>
+              </div>
+              <div class="btn-row">
+                <button type="button" id="focus-toggle" class="primary-btn">Start</button>
+                <button type="button" id="focus-reset" class="mini-btn">Reset</button>
+              </div>
+              <div class="session-meta" id="focus-sessions">0 sessions today</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tasks Widget -->
+        <section class="glass widget-card tasks-card">
+          <div class="w-head">
+            <h3>To Do</h3>
+            <button type="button" id="clear-done" class="text-link">Clear done</button>
+          </div>
+          <div class="task-progress"><i id="task-bar"></i></div>
+          <ul id="task-list" class="task-list"></ul>
+          <form id="task-form" class="inline-form">
+            <input id="task-input" placeholder="Add a task & press Enter…" autocomplete="off">
+            <button type="submit" class="plus-btn" aria-label="Add task">+</button>
+          </form>
+        </section>
+
+        <!-- Quick Notes Widget -->
+        <section class="glass widget-card notes-card">
+          <div class="w-head">
+            <h3>Quick Notes</h3>
+            <div class="notes-meta">
+              <span id="notes-count">0 chars</span>
+              <button type="button" id="notes-copy" class="text-link">Copy</button>
+            </div>
+          </div>
+          <textarea id="notes-area" placeholder="Jot ideas, links, reminders — autosaved locally…"></textarea>
+        </section>
+      </aside>
+    </main>
+
+    <!-- ROW 4: Floating Bottom Liquid Glass Dock + AI Launcher -->
+    <footer class="dock-row">
+      <div class="glass dock" id="dock" aria-label="Quick launch shortcuts"></div>
+
+      <div class="dock-right">
+        <button type="button" id="ai-btn" class="glass dock-pill">
+          <span class="sparkle" aria-hidden="true">✦</span>
+          <span>Ask AI</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Floating AI Website Composer (zero API keys — opens real AI websites) -->
+  <div id="ai-drawer" class="glass ai-drawer" role="dialog" aria-label="Quick AI Composer" hidden>
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">Direct AI Websites · Zero API Key</div>
+        <h3>Ask AI Launcher</h3>
+      </div>
+      <button type="button" id="ai-close" class="icon-close" aria-label="Close">✕</button>
+    </div>
+    <p class="drawer-note">Compose once and launch straight into the official website. Sites without query prefill auto-copy your prompt to clipboard.</p>
+    <textarea id="ai-prompt" placeholder="Ask anything, paste a headline to summarize, or draft code…"></textarea>
+    <div id="ai-targets" class="ai-targets"></div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-backdrop" class="modal-backdrop" hidden>
+    <div class="glass settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Personalization & Direct Sources</div>
+          <h3 id="settings-title">Dashboard Settings</h3>
+        </div>
+        <button type="button" id="settings-close" class="icon-close" aria-label="Close">✕</button>
+      </div>
+
+      <div class="settings-grid">
+        <label class="field">
+          <span>Display Name</span>
+          <input id="set-name" type="text" placeholder="Ankit">
+        </label>
+        <label class="field">
+          <span>Weather City (wttr.in)</span>
+          <input id="set-city" type="text" placeholder="Delhi">
+        </label>
+        <label class="field">
+          <span>Default Search / AI Engine</span>
+          <select id="set-engine"></select>
+        </label>
+        <label class="field">
+          <span>Browser Badge</span>
+          <select id="set-browser">
+            <option value="auto">Auto-detect (Chrome / Brave)</option>
+            <option value="Chrome">Chrome</option>
+            <option value="Brave">Brave</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Auto-Refresh Interval</span>
+          <select id="set-refresh">
+            <option value="5">Every 5 minutes</option>
+            <option value="10">Every 10 minutes</option>
+            <option value="20">Every 20 minutes</option>
+            <option value="0">Manual only</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Default Section 2 Tab</span>
+          <select id="set-hub"></select>
+        </label>
+      </div>
+
+      <div class="custom-feed-box">
+        <h4>Custom Website RSS / Atom Feed</h4>
+        <p class="field-hint">Add any public website's own RSS/Atom feed (e.g., <code>https://example.com/feed.xml</code>) into Section 2 or News Desk.</p>
+        <form id="custom-feed-form" class="custom-feed-form">
+          <input id="cf-name" placeholder="Source name" required>
+          <input id="cf-url" type="url" placeholder="https://website.com/rss.xml" required>
+          <select id="cf-target">
+            <option value="news">News Desk</option>
+            <option value="hub">Discover Hub</option>
+          </select>
+          <button type="submit" class="primary-btn">Add Feed</button>
+        </form>
+        <ul id="cf-list" class="cf-list"></ul>
+      </div>
+
+      <div class="settings-foot">
+        <div class="btn-row">
+          <button type="button" id="clear-cache-btn" class="mini-btn">Clear Feed Cache</button>
+          <button type="button" id="export-btn" class="mini-btn">Export Backup</button>
+        </div>
+        <button type="button" id="save-settings-btn" class="primary-btn">Save & Refresh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Shortcut Modal -->
+  <div id="link-backdrop" class="modal-backdrop" hidden>
+    <div class="glass link-modal" role="dialog" aria-modal="true" aria-labelledby="link-title">
+      <div class="modal-head">
+        <h3 id="link-title">Add Quick Shortcut</h3>
+        <button type="button" id="link-close" class="icon-close" aria-label="Close">✕</button>
+      </div>
+      <form id="link-form" class="settings-grid single">
+        <label class="field">
+          <span>Website URL</span>
+          <input id="link-url" type="text" placeholder="github.com or https://news.ycombinator.com" required>
+        </label>
+        <div class="settings-foot">
+          <span></span>
+          <button type="submit" class="primary-btn">Add to Dock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="toast" class="glass toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="sources.js"></script>
+  <script src="newtab.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# OS & Editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Packaged artifacts & logs
+*.crx
+*.pem
+*.zip
+*.log
+node_modules/

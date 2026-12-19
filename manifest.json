@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "MyTab — Liquid Glass Dashboard",
+  "version": "4.1.0",
+  "description": "Rose-white Batman Liquid Glass new tab dashboard for Chrome & Brave with Google News, Sports, Live Scores, Weather, and Timing.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "favicon",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "https://feeds.bbci.co.uk/*",
+    "https://www.thehindu.com/*",
+    "https://timesofindia.indiatimes.com/*",
+    "https://indianexpress.com/*",
+    "https://feeds.feedburner.com/*",
+    "https://www.aljazeera.com/*",
+    "https://www.livemint.com/*",
+    "https://news.google.com/*",
+    "https://static.cricinfo.com/*",
+    "https://www.cricinfo.com/*",
+    "https://www.espncricinfo.com/*",
+    "https://www.espn.com/*",
+    "https://www.formula1.com/*",
+    "https://www.motorsport.com/*",
+    "https://www.theverge.com/*",
+    "https://feeds.arstechnica.com/*",
+    "https://hnrss.org/*",
+    "https://www.sciencedaily.com/*",
+    "https://www.nasa.gov/*",
+    "https://wttr.in/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ]
+}
