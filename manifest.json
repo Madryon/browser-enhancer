@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MyTab — Liquid Glass Dashboard",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "description": "Rose-white Batman Liquid Glass new tab dashboard for Chrome & Brave with Google News, Sports, Live Scores, Weather, and Timing.",
   "icons": {
     "16": "icons/icon16.png",

@@ -61,7 +61,14 @@
     customFeeds: [],
     feedCache: {},
     weatherCache: null,
-    scoreCache: null
+    scoreCache: null,
+    wallpaper: {
+      mode: 'batman',
+      src: '',
+      pos: '62% 18%',
+      blur: 11,
+      veil: 20
+    }
   };
 
   let toastTimer = null;
@@ -345,6 +352,36 @@
     if (!SRC.searchEngines[s.engine]) s.engine = 'Brave';
     if (!SRC.newsCategories[s.newsCat]) s.newsCat = 'google';
     if (!SRC.hubModes[s.hubMode]) s.hubMode = 'sports';
+    if (!s.wallpaper || typeof s.wallpaper !== 'object') {
+      s.wallpaper = { ...defaults.wallpaper };
+    }
+
+    /* 0. Live Wallpaper Studio */
+    const applyWallpaper = () => {
+      const wp = s.wallpaper;
+      const root = document.documentElement.style;
+      if (wp.mode === 'none') {
+        root.setProperty('--wp-image', 'none');
+      } else if (wp.mode === 'custom' && wp.src && (wp.src.startsWith('data:image/') || safeUrl(wp.src))) {
+        const cleanSrc = wp.src.replace(/"/g, '%22').replace(/\)/g, '%29');
+        root.setProperty('--wp-image', `url("${cleanSrc}")`);
+      } else {
+        root.setProperty('--wp-image', 'url("assets/batman-bg.jpg")');
+      }
+      root.setProperty('--wp-pos', wp.pos || '62% 18%');
+      root.setProperty('--glass-blur', `${Number.isFinite(Number(wp.blur)) ? wp.blur : 11}px`);
+      root.setProperty('--wp-veil', (Math.max(0, Math.min(65, Number(wp.veil ?? 20))) / 100).toFixed(2));
+      if ($('wp-pos')) $('wp-pos').value = wp.pos || '62% 18%';
+      if ($('wp-blur')) $('wp-blur').value = String(wp.blur ?? 11);
+      if ($('wp-blur-val')) $('wp-blur-val').textContent = `${wp.blur ?? 11}px`;
+      if ($('wp-veil')) $('wp-veil').value = String(wp.veil ?? 20);
+      if ($('wp-veil-val')) $('wp-veil-val').textContent = `${wp.veil ?? 20}%`;
+    };
+    const saveWallpaper = patch => {
+      save('wallpaper', { ...s.wallpaper, ...patch });
+      applyWallpaper();
+    };
+    applyWallpaper();
 
     /* 1. Browser Auto-Detection (Chrome / Brave) */
     const updateBrowserBadge = async () => {
@@ -992,12 +1029,18 @@
       }));
     }
 
-    function renderEmpty(containerId, title, sub, retryFn, extraLink) {
+    function renderEmpty(containerId, title, sub, retryFn, extraLink, permBtn) {
       const box = el('div', 'empty-state');
       box.append(el('strong', '', title), el('span', '', sub));
       const actions = el('div', 'empty-actions');
+      if (permBtn) {
+        const pb = el('button', 'primary-btn', permBtn.label);
+        pb.type = 'button';
+        pb.onclick = permBtn.onClick;
+        actions.append(pb);
+      }
       if (retryFn) {
-        const btn = el('button', 'primary-btn', 'Retry sources');
+        const btn = el(permBtn ? 'button' : 'button', permBtn ? 'mini-btn' : 'primary-btn', 'Retry sources');
         btn.type = 'button';
         btn.onclick = retryFn;
         actions.append(btn);
@@ -1011,6 +1054,39 @@
       }
       if (actions.children.length) box.append(actions);
       $(containerId).replaceChildren(box);
+    }
+
+    async function requestFeedPermissions(feeds) {
+      if (typeof chrome === 'undefined' || !chrome.permissions?.request) {
+        toast('Load folder in chrome://extensions or brave://extensions');
+        return false;
+      }
+      const origins = [...new Set(feeds.map(f => {
+        try { return new URL(f.url).origin + '/*'; } catch { return ''; }
+      }).filter(Boolean))];
+      // Include manifest host permissions so all curated streams unlock in one click
+      const allOrigins = [...new Set([
+        ...origins,
+        'https://news.google.com/*',
+        'https://feeds.bbci.co.uk/*',
+        'https://www.thehindu.com/*',
+        'https://static.cricinfo.com/*',
+        'https://www.cricinfo.com/*',
+        'https://www.formula1.com/*'
+      ])];
+      try {
+        const ok = await chrome.permissions.request({ origins: allOrigins });
+        if (ok) {
+          toast('Live website permissions enabled!');
+          refreshAll(true);
+        } else {
+          toast('Permission declined — remove & re-add extension in brave://extensions');
+        }
+        return ok;
+      } catch {
+        toast('Open brave://extensions → Remove → Load unpacked');
+        return false;
+      }
     }
 
     let newsItems = [];
@@ -1031,17 +1107,22 @@
 
       if (!filtered.length) {
         const isFile = location.protocol === 'file:';
+        const isExt = location.protocol === 'chrome-extension:';
         const gUrl = q
           ? `https://news.google.com/search?q=${encodeURIComponent(q)}&hl=en-IN&gl=IN&ceid=IN:en`
           : 'https://news.google.com/?hl=en-IN&gl=IN&ceid=IN:en';
+        const permAction = (!q && isExt)
+          ? { label: 'Enable Live Sites', onClick: () => requestFeedPermissions(getNewsFeeds(s.newsCat)) }
+          : null;
         renderEmpty(
           'news-stream',
-          q ? 'No matching headlines loaded' : isFile ? 'Load MyTab as a browser extension' : 'Unable to reach news sites',
+          q ? 'No matching headlines loaded' : isFile ? 'Load MyTab as a browser extension' : 'Live news access paused in browser',
           q ? 'Press Enter to search directly on Google News.' : isFile
             ? 'Browsers block live RSS inside file:// previews. Load this folder in chrome://extensions or brave://extensions (Developer mode → Load unpacked).'
-            : 'Check internet or Brave Shields, then retry or open Google News directly.',
+            : 'If Brave/Chrome kept older permissions on reload, click Enable Live Sites below — or Remove & re-Load unpacked.',
           q ? null : () => loadNews(true),
-          { label: q ? 'Search Google News ↗' : 'Open Google News ↗', url: gUrl }
+          { label: q ? 'Search Google News ↗' : 'Open Google News ↗', url: gUrl },
+          permAction
         );
         return;
       }
@@ -1401,6 +1482,78 @@
     $('settings-close').onclick = () => { $('settings-backdrop').hidden = true; };
     $('settings-backdrop').onclick = e => { if (e.target === $('settings-backdrop')) $('settings-backdrop').hidden = true; };
 
+    /* 12b. Wallpaper Studio Handlers */
+    const openWallpaperModal = () => {
+      $('settings-backdrop').hidden = true;
+      $('wp-url-input').value = s.wallpaper.mode === 'custom' && s.wallpaper.src.startsWith('http') ? s.wallpaper.src : '';
+      applyWallpaper();
+      $('wallpaper-backdrop').hidden = false;
+    };
+    $('wallpaper-btn').onclick = openWallpaperModal;
+    $('open-wallpaper-from-settings').onclick = openWallpaperModal;
+    $('wp-close').onclick = () => { $('wallpaper-backdrop').hidden = true; };
+    $('wp-done').onclick = () => { $('wallpaper-backdrop').hidden = true; toast('Wallpaper saved locally'); };
+    $('wallpaper-backdrop').onclick = e => { if (e.target === $('wallpaper-backdrop')) $('wallpaper-backdrop').hidden = true; };
+
+    $('wp-preset-batman').onclick = () => {
+      saveWallpaper({ mode: 'batman', src: '', pos: '62% 18%', blur: 11, veil: 20 });
+      $('wp-url-input').value = '';
+      toast('Default Batman wallpaper restored');
+    };
+    $('wp-preset-none').onclick = () => {
+      saveWallpaper({ mode: 'none', src: '' });
+      $('wp-url-input').value = '';
+      toast('Switched to pure blush glass');
+    };
+    $('wp-pos').onchange = () => saveWallpaper({ pos: $('wp-pos').value });
+    $('wp-blur').oninput = () => saveWallpaper({ blur: Number($('wp-blur').value) });
+    $('wp-veil').oninput = () => saveWallpaper({ veil: Number($('wp-veil').value) });
+
+    $('wp-url-form').onsubmit = e => {
+      e.preventDefault();
+      const valid = safeUrl($('wp-url-input').value.trim());
+      if (!valid) { toast('Enter a valid HTTPS image URL'); return; }
+      saveWallpaper({ mode: 'custom', src: valid, pos: 'center center' });
+      toast('Wallpaper URL applied');
+    };
+
+    $('wp-file-input').onchange = e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { toast('Please pick an image file'); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const raw = reader.result;
+        // Downscale large images (>1920px wide) to keep new-tab opening instant
+        if (file.type === 'image/gif' || file.size < 450 * 1024) {
+          saveWallpaper({ mode: 'custom', src: String(raw), pos: 'center center' });
+          toast('Custom wallpaper applied!');
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1920;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const cw = Math.round(img.width * scale);
+          const ch = Math.round(img.height * scale);
+          const canvas = document.createElement('canvas');
+          canvas.width = cw;
+          canvas.height = ch;
+          canvas.getContext('2d').drawImage(img, 0, 0, cw, ch);
+          const compressed = canvas.toDataURL('image/jpeg', 0.86);
+          saveWallpaper({ mode: 'custom', src: compressed, pos: 'center center' });
+          toast('Custom wallpaper applied!');
+        };
+        img.onerror = () => {
+          saveWallpaper({ mode: 'custom', src: String(raw), pos: 'center center' });
+          toast('Custom wallpaper applied!');
+        };
+        img.src = String(raw);
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    };
+
     $('custom-feed-form').onsubmit = async e => {
       e.preventDefault();
       const name = $('cf-name').value.trim();
@@ -1464,6 +1617,7 @@
         $('search-input').focus();
       } else if (e.key === 'Escape') {
         $('settings-backdrop').hidden = true;
+        $('wallpaper-backdrop').hidden = true;
         $('link-backdrop').hidden = true;
         $('ai-drawer').hidden = true;
         $('weather-pop').hidden = true;

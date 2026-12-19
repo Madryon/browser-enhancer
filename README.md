@@ -2,13 +2,15 @@
 
 A Manifest V3 new tab dashboard extension for **Google Chrome** and **Brave**, crafted in a luminous rose-pearl **Liquid Glass** theme over a misty Batman backdrop. Pulls **Google News**, publisher headlines, **live cricket scores**, **weather**, and **precision world timing** straight from public websites with **zero API keys**.
 
-![Browser Enhancer Preview](assets/preview.jpg)
+![Browser Enhancer running in Brave](assets/brave-preview.jpg)
+
+![Liquid Glass Dashboard Full View](assets/preview.jpg)
 
 ## Features
 
 - **Google News + Multi-Source News Desk** — Primary **Google News** tab plus **India**, **World**, **Markets**, and **Tech** streams pulled directly from public RSS/Atom feeds (`Google News`, `BBC News`, `The Hindu`, `Al Jazeera`, `Indian Express`, `NDTV`, `Livemint`, `The Verge`, `Ars Technica`). Includes keyword filtering, pressing `Enter` to search Google News, `Compact / Magazine` density toggle, source-share analytics bar, and one-click bookmarking.
 - **Sports Arena & Discover Hub** — Real-time **Live Match Board** and ticker from Cricinfo RSS (`static.cricinfo.com/rss/livescores.xml`), sub-filters (**All / Cricket / Football / F1**), plus **HN & Dev**, **Science & Space**, **Culture & Cinema**, and **Saved** Reading Shelf tabs.
-- **Rose-Pearl Liquid Glass UI** — Single cohesive light pinkish-whitish frosted glass theme with specular rims, meniscus highlights, pointer-tracking sheen, and a local Batman rooftop background (`assets/batman-bg.jpg`).
+- **Rose-Pearl Liquid Glass UI & Custom Wallpaper Studio** — Single cohesive light pinkish-whitish frosted glass theme with specular rims, meniscus highlights, pointer-tracking sheen, and a local Batman rooftop background (`assets/batman-bg.jpg`). Click the **Wallpaper** button in the top bar (or Settings) anytime to upload your own image, paste an image URL, pick focal framing, tune glass blur/veil opacity live, switch to pure blush glass, or reset to Batman.
 - **Timing & Daylight** — Precision analog SVG dial, live digital clock, world clocks (`DEL`, `LDN`, `NYC`, `TYO`, `DXB`), Day/Week/Year progress bars, and sunrise–sunset arc.
 - **Focus Studio & Workspace** — Built-in Pomodoro timer (`25m / 15m / 5m`) and Stopwatch with daily session counter, persistent To Do checklist, and autosaved Quick Notes.
 - **Direct Weather (`wttr.in`)** — Current temperature pill plus frosted popover with feels-like, humidity, wind, moon phase, sunrise/sunset, and 3-day outlook (no API key).
@@ -26,7 +28,9 @@ A Manifest V3 new tab dashboard extension for **Google Chrome** and **Brave**, c
 4. Click **Load unpacked** and select the cloned `browser-enhancer` folder (containing `manifest.json`).
 5. Open a new tab to launch the dashboard.
 
-> **Note:** Live news, scores, and weather require loading the folder as an unpacked extension (`chrome://extensions` / `brave://extensions`). Opening `newtab.html` directly via `file://` will be blocked by browser CORS rules.
+> **Upgrading from an older MyTab version in Brave / Chrome?** If News or Sports only shows `1/9` feeds (e.g. only ESPN & weather), the browser has withheld newly added `host_permissions` during reload. Click the in-app **Enable Live Sites** button (when shown), **or** remove the old extension and click **Load unpacked** again in `brave://extensions` / `chrome://extensions`.
+>
+> **Note:** Live news, scores, and weather require loading the folder as an unpacked extension. Opening `newtab.html` directly via `file://` will be blocked by browser CORS rules.
 
 ## Keyboard Shortcuts
 
@@ -50,7 +54,8 @@ sources.js           Direct website RSS/Atom feeds, search engines & clocks
 newtab.js            Feed parser, caching, live scores, weather & widgets
 assets/
   batman-bg.jpg      Local 16:9 rose-white atmospheric Batman wallpaper
-  preview.jpg        Dashboard preview screenshot
+  brave-preview.jpg  Real Brave browser dashboard screenshot
+  preview.jpg        Full-resolution dashboard preview screenshot
 icons/               16 / 48 / 128 px extension icons
 ```
 
