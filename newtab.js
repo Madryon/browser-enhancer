@@ -67,9 +67,55 @@
       src: '',
       pos: '62% 18%',
       blur: 11,
-      veil: 20
+      veil: 20,
+      preset: 'rose',
+      bg1: '#f8e2ed',
+      bg2: '#fff6fa',
+      gradient: true,
+      accent: '#c0266d'
     }
   };
+
+  const BG_PRESETS = [
+    { id: 'rose',      label: 'Rose Pink',  bg1: '#f8e2ed', bg2: '#fff6fa', accent: '#c0266d' },
+    { id: 'white',     label: 'Pure White', bg1: '#f2f5fa', bg2: '#ffffff', accent: '#0f62fe' },
+    { id: 'ice',       label: 'Ice Blue',   bg1: '#d8ebff', bg2: '#f2f8ff', accent: '#0284c7' },
+    { id: 'lavender',  label: 'Lavender',   bg1: '#e9e1ff', bg2: '#f7f4ff', accent: '#7c3aed' },
+    { id: 'mint',      label: 'Mint Sage',  bg1: '#dcf3ea', bg2: '#f3fcf8', accent: '#059669' },
+    { id: 'peach',     label: 'Warm Peach', bg1: '#ffe9dc', bg2: '#fff7f2', accent: '#ea580c' },
+    { id: 'champagne', label: 'Champagne',  bg1: '#f4ead8', bg2: '#fcf8f0', accent: '#b45309' },
+    { id: 'midnight',  label: 'Midnight',   bg1: '#0d1322', bg2: '#1b2640', accent: '#60a5fa' }
+  ];
+
+  function hexToRgb(hex) {
+    const clean = String(hex || '').replace('#', '').trim();
+    if (!/^[0-9a-f]{6}$/i.test(clean)) return [248, 226, 237];
+    return [
+      parseInt(clean.slice(0, 2), 16),
+      parseInt(clean.slice(2, 4), 16),
+      parseInt(clean.slice(4, 6), 16)
+    ];
+  }
+
+  function rgbStr(rgb) {
+    return `${rgb[0]}, ${rgb[1]}, ${rgb[2]}`;
+  }
+
+  function mixRgb(a, b, t) {
+    return [
+      Math.round(a[0] + (b[0] - a[0]) * t),
+      Math.round(a[1] + (b[1] - a[1]) * t),
+      Math.round(a[2] + (b[2] - a[2]) * t)
+    ];
+  }
+
+  function luminance(rgb) {
+    const toLin = v => {
+      const c = v / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * toLin(rgb[0]) + 0.7152 * toLin(rgb[1]) + 0.0722 * toLin(rgb[2]);
+  }
 
   let toastTimer = null;
   function toast(msg) {
@@ -354,12 +400,25 @@
     if (!SRC.hubModes[s.hubMode]) s.hubMode = 'sports';
     if (!s.wallpaper || typeof s.wallpaper !== 'object') {
       s.wallpaper = { ...defaults.wallpaper };
+    } else {
+      s.wallpaper = { ...defaults.wallpaper, ...s.wallpaper };
     }
 
-    /* 0. Live Wallpaper Studio */
+    /* 0. Live Wallpaper & Background Color Studio */
     const applyWallpaper = () => {
       const wp = s.wallpaper;
       const root = document.documentElement.style;
+      const bg1 = /^#[0-9a-f]{6}$/i.test(wp.bg1 || '') ? wp.bg1 : '#f8e2ed';
+      const bg2 = /^#[0-9a-f]{6}$/i.test(wp.bg2 || '') ? wp.bg2 : '#fff6fa';
+      const accent = /^#[0-9a-f]{6}$/i.test(wp.accent || '') ? wp.accent : '#c0266d';
+      const useGrad = wp.gradient !== false;
+
+      const c1 = hexToRgb(bg1);
+      const c2 = useGrad ? hexToRgb(bg2) : c1;
+      const ac = hexToRgb(accent);
+      const avgLum = luminance(mixRgb(c1, c2, 0.5));
+      const isDark = avgLum < 0.38;
+
       if (wp.mode === 'none') {
         root.setProperty('--wp-image', 'none');
       } else if (wp.mode === 'custom' && wp.src && (wp.src.startsWith('data:image/') || safeUrl(wp.src))) {
@@ -368,14 +427,115 @@
       } else {
         root.setProperty('--wp-image', 'url("assets/batman-bg.jpg")');
       }
+
+      root.setProperty('--bg-base', bg1);
+      root.setProperty('--bg-2', bg2);
+      root.setProperty('--bg-grad', useGrad
+        ? `linear-gradient(135deg, ${bg2} 0%, ${bg1} 58%, rgb(${rgbStr(mixRgb(c1, c2, 0.35))}) 100%)`
+        : bg1);
+      root.setProperty('--veil-rgb', rgbStr(c1));
+      root.setProperty('--veil-rgb-2', rgbStr(c2));
+      root.setProperty('--accent', accent);
+      root.setProperty('--accent-2', `rgb(${rgbStr(mixRgb(ac, isDark ? [255, 255, 255] : [255, 255, 255], 0.28))})`);
+      root.setProperty('--accent-rgb', rgbStr(ac));
+      root.setProperty('--caustic-1', `rgba(${rgbStr(mixRgb(c1, ac, 0.22))}, ${isDark ? 0.34 : 0.44})`);
+      root.setProperty('--caustic-2', `rgba(${rgbStr(mixRgb(c2, ac, 0.14))}, ${isDark ? 0.28 : 0.46})`);
+      root.setProperty('--caustic-3', `rgba(${rgbStr(mixRgb(c1, [255, 255, 255], isDark ? 0.10 : 0.45))}, ${isDark ? 0.22 : 0.44})`);
       root.setProperty('--wp-pos', wp.pos || '62% 18%');
       root.setProperty('--glass-blur', `${Number.isFinite(Number(wp.blur)) ? wp.blur : 11}px`);
       root.setProperty('--wp-veil', (Math.max(0, Math.min(65, Number(wp.veil ?? 20))) / 100).toFixed(2));
+
+      if (isDark) {
+        const inkTint = mixRgb(c1, [0, 0, 0], 0.35);
+        root.setProperty('--wp-veil', (Math.max(0.42, Math.min(0.75, Number(wp.veil ?? 20) / 100))).toFixed(2));
+        root.setProperty('--ink', '#f1f5f9');
+        root.setProperty('--ink-2', '#cbd5e1');
+        root.setProperty('--ink-3', '#9db0c9');
+        root.setProperty('--ink-faint', '#7489a6');
+        root.setProperty('--text-halo', 'rgba(0, 0, 0, 0.42)');
+        root.setProperty('--ink-rgb', '255, 255, 255');
+        root.setProperty('--shadow-rgb', '0, 0, 0');
+        root.setProperty('--glass-bg', `linear-gradient(146deg, rgba(${rgbStr(inkTint)}, 0.72) 0%, rgba(${rgbStr(c1)}, 0.56) 55%, rgba(${rgbStr(c2)}, 0.62) 100%)`);
+        root.setProperty('--glass-popover', `linear-gradient(152deg, rgba(${rgbStr(c1)}, 0.96) 0%, rgba(${rgbStr(c2)}, 0.95) 100%)`);
+        root.setProperty('--surface-soft', 'rgba(255, 255, 255, 0.09)');
+        root.setProperty('--surface-pill', `rgba(${rgbStr(c2)}, 0.90)`);
+        root.setProperty('--surface-tab', 'rgba(255, 255, 255, 0.07)');
+        root.setProperty('--tab-active', 'rgba(255, 255, 255, 0.18)');
+        root.setProperty('--inset-bg', 'rgba(255, 255, 255, 0.08)');
+        root.setProperty('--border-inner', 'rgba(255, 255, 255, 0.22)');
+        root.setProperty('--border-outer', 'rgba(0, 0, 0, 0.48)');
+        root.setProperty('--divider', 'rgba(255, 255, 255, 0.11)');
+        root.setProperty('--rim-tint', `rgba(${rgbStr(ac)}, 0.24)`);
+        root.setProperty('--live', '#fb7185');
+        root.setProperty('--chip-bg', `linear-gradient(145deg, rgba(${rgbStr(c2)}, 0.72), rgba(${rgbStr(c1)}, 0.62))`);
+        root.setProperty('--chip-hover', `linear-gradient(145deg, rgba(${rgbStr(c2)}, 0.90), rgba(${rgbStr(c1)}, 0.80))`);
+        root.setProperty('--card-bg', `linear-gradient(145deg, rgba(${rgbStr(inkTint)}, 0.68), rgba(${rgbStr(c1)}, 0.56))`);
+        root.setProperty('--card-hover', `linear-gradient(145deg, rgba(${rgbStr(c2)}, 0.82), rgba(${rgbStr(c1)}, 0.70))`);
+        root.setProperty('--sheen-color', 'rgba(255, 255, 255, 0.14)');
+        root.setProperty('--scrollbar', 'rgba(255, 255, 255, 0.24)');
+        root.setProperty('--dial-face', `rgba(${rgbStr(c1)}, 0.68)`);
+        root.setProperty('--modal-dim', 'rgba(3, 6, 14, 0.62)');
+        root.setProperty('--skeleton-a', 'rgba(255, 255, 255, 0.05)');
+        root.setProperty('--skeleton-b', 'rgba(255, 255, 255, 0.13)');
+        root.setProperty('--select-bg', bg1);
+        root.setProperty('--hero-grad', `linear-gradient(135deg, ${bg2}, ${bg1})`);
+      } else {
+        const inkTint = mixRgb(ac, [18, 22, 34], 0.62);
+        const shTint = mixRgb(ac, [15, 23, 42], 0.72);
+        root.setProperty('--ink', '#14111a');
+        root.setProperty('--ink-2', '#332e3c');
+        root.setProperty('--ink-3', '#555060');
+        root.setProperty('--ink-faint', '#7a7486');
+        root.setProperty('--text-halo', 'rgba(255, 255, 255, 0.62)');
+        root.setProperty('--ink-rgb', rgbStr(inkTint));
+        root.setProperty('--shadow-rgb', rgbStr(shTint));
+        root.setProperty('--glass-bg', `linear-gradient(146deg, rgba(255, 255, 255, 0.64) 0%, rgba(${rgbStr(c1)}, 0.42) 52%, rgba(${rgbStr(c2)}, 0.52) 100%)`);
+        root.setProperty('--glass-popover', `linear-gradient(152deg, rgba(255, 255, 255, 0.96) 0%, rgba(${rgbStr(c1)}, 0.93) 100%)`);
+        root.setProperty('--surface-soft', 'rgba(255, 255, 255, 0.52)');
+        root.setProperty('--surface-pill', 'rgba(255, 255, 255, 0.86)');
+        root.setProperty('--surface-tab', 'rgba(255, 255, 255, 0.42)');
+        root.setProperty('--tab-active', `linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(${rgbStr(c1)}, 0.70))`);
+        root.setProperty('--chip-bg', `linear-gradient(145deg, rgba(255, 255, 255, 0.74), rgba(${rgbStr(c1)}, 0.52))`);
+        root.setProperty('--chip-hover', `linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(${rgbStr(c1)}, 0.72))`);
+        root.setProperty('--card-bg', `linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(${rgbStr(c1)}, 0.52))`);
+        root.setProperty('--card-hover', `linear-gradient(145deg, rgba(255, 255, 255, 0.90), rgba(${rgbStr(c1)}, 0.72))`);
+        root.setProperty('--inset-bg', `rgba(${rgbStr(inkTint)}, 0.075)`);
+        root.setProperty('--border-inner', 'rgba(255, 255, 255, 0.88)');
+        root.setProperty('--border-outer', `rgba(${rgbStr(inkTint)}, 0.12)`);
+        root.setProperty('--divider', `rgba(${rgbStr(inkTint)}, 0.10)`);
+        root.setProperty('--rim-tint', `rgba(${rgbStr(ac)}, 0.18)`);
+        root.setProperty('--live', '#e11d48');
+        root.setProperty('--sheen-color', 'rgba(255, 255, 255, 0.66)');
+        root.setProperty('--scrollbar', `rgba(${rgbStr(inkTint)}, 0.24)`);
+        root.setProperty('--dial-face', 'rgba(255, 255, 255, 0.58)');
+        root.setProperty('--modal-dim', `rgba(${rgbStr(c1)}, 0.42)`);
+        root.setProperty('--skeleton-a', `rgba(${rgbStr(c1)}, 0.34)`);
+        root.setProperty('--skeleton-b', 'rgba(255, 255, 255, 0.78)');
+        root.setProperty('--select-bg', '#ffffff');
+        root.setProperty('--hero-grad', `linear-gradient(135deg, rgb(${rgbStr(inkTint)}), #121826)`);
+      }
+
       if ($('wp-pos')) $('wp-pos').value = wp.pos || '62% 18%';
       if ($('wp-blur')) $('wp-blur').value = String(wp.blur ?? 11);
       if ($('wp-blur-val')) $('wp-blur-val').textContent = `${wp.blur ?? 11}px`;
       if ($('wp-veil')) $('wp-veil').value = String(wp.veil ?? 20);
       if ($('wp-veil-val')) $('wp-veil-val').textContent = `${wp.veil ?? 20}%`;
+      if ($('wp-bg1')) $('wp-bg1').value = bg1;
+      if ($('wp-bg2')) $('wp-bg2').value = bg2;
+      if ($('wp-accent')) $('wp-accent').value = accent;
+      if ($('wp-bg1-hex')) $('wp-bg1-hex').textContent = bg1.toUpperCase();
+      if ($('wp-bg2-hex')) $('wp-bg2-hex').textContent = bg2.toUpperCase();
+      if ($('wp-accent-hex')) $('wp-accent-hex').textContent = accent.toUpperCase();
+      if ($('wp-gradient-toggle')) {
+        $('wp-gradient-toggle').classList.toggle('active', useGrad);
+        $('wp-gradient-toggle').textContent = useGrad ? 'Gradient' : 'Solid';
+      }
+      if ($('wp-bg2-well')) $('wp-bg2-well').classList.toggle('disabled', !useGrad);
+      if ($('wp-swatches')) {
+        $('wp-swatches').querySelectorAll('.swatch-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.presetId === wp.preset);
+        });
+      }
     };
     const saveWallpaper = patch => {
       save('wallpaper', { ...s.wallpaper, ...patch });
@@ -1495,15 +1655,37 @@
     $('wp-done').onclick = () => { $('wallpaper-backdrop').hidden = true; toast('Wallpaper saved locally'); };
     $('wallpaper-backdrop').onclick = e => { if (e.target === $('wallpaper-backdrop')) $('wallpaper-backdrop').hidden = true; };
 
+    $('wp-swatches').replaceChildren(...BG_PRESETS.map(p => {
+      const btn = el('button', 'swatch-btn' + (s.wallpaper.preset === p.id ? ' active' : ''));
+      btn.type = 'button';
+      btn.dataset.presetId = p.id;
+      btn.title = `${p.label} (${p.bg1})`;
+      btn.setAttribute('aria-label', `Background preset: ${p.label}`);
+      btn.style.background = `linear-gradient(135deg, ${p.bg2} 0%, ${p.bg1} 68%, ${p.accent} 100%)`;
+      btn.onclick = () => {
+        saveWallpaper({ preset: p.id, bg1: p.bg1, bg2: p.bg2, accent: p.accent, gradient: true });
+        toast(`Background: ${p.label}`);
+      };
+      return btn;
+    }));
+
+    $('wp-gradient-toggle').onclick = () => saveWallpaper({ gradient: s.wallpaper.gradient === false });
+    $('wp-bg1').oninput = () => saveWallpaper({ preset: 'custom', bg1: $('wp-bg1').value });
+    $('wp-bg2').oninput = () => saveWallpaper({ preset: 'custom', bg2: $('wp-bg2').value });
+    $('wp-accent').oninput = () => saveWallpaper({ preset: 'custom', accent: $('wp-accent').value });
+
     $('wp-preset-batman').onclick = () => {
-      saveWallpaper({ mode: 'batman', src: '', pos: '62% 18%', blur: 11, veil: 20 });
+      saveWallpaper({
+        mode: 'batman', src: '', pos: '62% 18%', blur: 11, veil: 20,
+        preset: 'rose', bg1: '#f8e2ed', bg2: '#fff6fa', accent: '#c0266d', gradient: true
+      });
       $('wp-url-input').value = '';
-      toast('Default Batman wallpaper restored');
+      toast('Default Batman & Rose Pink restored');
     };
     $('wp-preset-none').onclick = () => {
       saveWallpaper({ mode: 'none', src: '' });
       $('wp-url-input').value = '';
-      toast('Switched to pure blush glass');
+      toast('Switched to color-only Liquid Glass');
     };
     $('wp-pos').onchange = () => saveWallpaper({ pos: $('wp-pos').value });
     $('wp-blur').oninput = () => saveWallpaper({ blur: Number($('wp-blur').value) });
@@ -1599,7 +1781,11 @@
     $('export-btn').onclick = () => {
       const payload = JSON.stringify({
         name: s.name, city: s.city, engine: s.engine,
-        links: s.links, tasks: s.tasks, notes: s.notes, savedItems: s.savedItems, customFeeds: s.customFeeds
+        links: s.links, tasks: s.tasks, notes: s.notes, savedItems: s.savedItems, customFeeds: s.customFeeds,
+        wallpaper: {
+          ...s.wallpaper,
+          src: (s.wallpaper?.src || '').startsWith('data:') ? '' : (s.wallpaper?.src || '')
+        }
       }, null, 2);
       const blob = new Blob([payload], { type: 'application/json' });
       const a = document.createElement('a');

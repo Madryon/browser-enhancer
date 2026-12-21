@@ -456,13 +456,38 @@
           <input id="wp-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
         </label>
         <button type="button" id="wp-preset-batman" class="mini-btn">Default Batman</button>
-        <button type="button" id="wp-preset-none" class="mini-btn">Blush Glass Only</button>
+        <button type="button" id="wp-preset-none" class="mini-btn">Color Only (No Photo)</button>
       </div>
 
       <form id="wp-url-form" class="wp-url-form">
         <input id="wp-url-input" type="url" placeholder="Or paste HTTPS image URL (https://…)">
         <button type="submit" class="mini-btn accent-link">Apply URL</button>
       </form>
+
+      <div class="wp-color-box">
+        <div class="wp-color-head">
+          <span>Background Color &amp; Tint</span>
+          <button type="button" id="wp-gradient-toggle" class="seg-chip active" title="Toggle between soft gradient and solid color">Gradient</button>
+        </div>
+        <div id="wp-swatches" class="wp-swatches" role="group" aria-label="Background color presets"></div>
+        <div class="wp-pickers">
+          <label class="color-well" title="Primary background color">
+            <input id="wp-bg1" type="color" value="#f8e2ed">
+            <span>Color 1</span>
+            <code id="wp-bg1-hex">#F8E2ED</code>
+          </label>
+          <label class="color-well" id="wp-bg2-well" title="Secondary gradient blend color">
+            <input id="wp-bg2" type="color" value="#fff6fa">
+            <span>Color 2</span>
+            <code id="wp-bg2-hex">#FFF6FA</code>
+          </label>
+          <label class="color-well" title="Buttons and highlight accent color">
+            <input id="wp-accent" type="color" value="#c0266d">
+            <span>Accent</span>
+            <code id="wp-accent-hex">#C0266D</code>
+          </label>
+        </div>
+      </div>
 
       <div class="wp-sliders">
         <label class="field">
@@ -481,7 +506,7 @@
           <input id="wp-blur" type="range" min="0" max="26" step="1" value="11">
         </label>
         <label class="field">
-          <span>Pink Veil <b id="wp-veil-val">20%</b></span>
+          <span>Color Veil <b id="wp-veil-val">20%</b></span>
           <input id="wp-veil" type="range" min="0" max="65" step="5" value="20">
         </label>
       </div>

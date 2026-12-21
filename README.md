@@ -1,6 +1,6 @@
 # Browser Enhancer — MyTab Liquid Glass Dashboard
 
-A Manifest V3 new tab dashboard extension for **Google Chrome** and **Brave**, crafted in a luminous rose-pearl **Liquid Glass** theme over a misty Batman backdrop. Pulls **Google News**, publisher headlines, **live cricket scores**, **weather**, and **precision world timing** straight from public websites with **zero API keys**.
+A Manifest V3 new tab dashboard extension for **Google Chrome** and **Brave**, crafted in customizable **Liquid Glass** over a misty Batman backdrop (or any wallpaper/color you pick). Pulls **Google News**, publisher headlines, **live cricket scores**, **weather**, and **precision world timing** straight from public websites with **zero API keys**.
 
 ![Browser Enhancer running in Brave](assets/brave-preview.jpg)
 
@@ -10,7 +10,10 @@ A Manifest V3 new tab dashboard extension for **Google Chrome** and **Brave**, c
 
 - **Google News + Multi-Source News Desk** — Primary **Google News** tab plus **India**, **World**, **Markets**, and **Tech** streams pulled directly from public RSS/Atom feeds (`Google News`, `BBC News`, `The Hindu`, `Al Jazeera`, `Indian Express`, `NDTV`, `Livemint`, `The Verge`, `Ars Technica`). Includes keyword filtering, pressing `Enter` to search Google News, `Compact / Magazine` density toggle, source-share analytics bar, and one-click bookmarking.
 - **Sports Arena & Discover Hub** — Real-time **Live Match Board** and ticker from Cricinfo RSS (`static.cricinfo.com/rss/livescores.xml`), sub-filters (**All / Cricket / Football / F1**), plus **HN & Dev**, **Science & Space**, **Culture & Cinema**, and **Saved** Reading Shelf tabs.
-- **Rose-Pearl Liquid Glass UI & Custom Wallpaper Studio** — Single cohesive light pinkish-whitish frosted glass theme with specular rims, meniscus highlights, pointer-tracking sheen, and a local Batman rooftop background (`assets/batman-bg.jpg`). Click the **Wallpaper** button in the top bar (or Settings) anytime to upload your own image, paste an image URL, pick focal framing, tune glass blur/veil opacity live, switch to pure blush glass, or reset to Batman.
+- **Liquid Glass Wallpaper & Background Color Studio** — Starts in rose-pearl glass over the local Batman rooftop wallpaper (`assets/batman-bg.jpg`), with full live customization from the **Wallpaper** button in the top bar (or Settings):
+  - **8 One-Click Color Presets**: `Rose Pink`, `Pure White`, `Ice Blue`, `Lavender`, `Mint Sage`, `Warm Peach`, `Champagne`, and `Midnight`.
+  - **Custom Color Pickers**: Pick your own **Color 1**, **Color 2**, and **Accent** hex colors, toggle **Gradient / Solid**, and auto-adapt light/dark glass & text contrast (WCAG luminance).
+  - **Image & Optics**: Upload your own photo, paste an HTTPS image URL, switch to **Color Only (No Photo)**, pick focal framing, tune **Glass Blur** (`0–26px`) and **Color Veil** (`0–65%`), or reset to **Default Batman**.
 - **Timing & Daylight** — Precision analog SVG dial, live digital clock, world clocks (`DEL`, `LDN`, `NYC`, `TYO`, `DXB`), Day/Week/Year progress bars, and sunrise–sunset arc.
 - **Focus Studio & Workspace** — Built-in Pomodoro timer (`25m / 15m / 5m`) and Stopwatch with daily session counter, persistent To Do checklist, and autosaved Quick Notes.
 - **Direct Weather (`wttr.in`)** — Current temperature pill plus frosted popover with feels-like, humidity, wind, moon phase, sunrise/sunset, and 3-day outlook (no API key).
